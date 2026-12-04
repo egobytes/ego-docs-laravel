@@ -94,12 +94,21 @@ Por defecto el widget es un botón redondo abajo que abre una tarjeta flotante. 
         'desplazar' => true,       // --egodocs-ancho en <html>
         'tema' => 'sistema',       // claro | oscuro | sistema
         'cerrar_fuera' => true,    // un clic afuera lo cierra
+        'atajo' => 'mod+k',        // abre y cierra con el teclado
+        'separacion' => [24, 96],  // px al borde, para no tapar otro botón flotante
+        'fuente' => 'heredar',     // la tipografía del sistema
+        'radio' => 8,              // redondeo de las esquinas (0 = cuadradas)
+        'recordar' => false,       // no guarda la conversación (equipos compartidos)
+        'colores' => [             // solo los que cambian
+            'oscuro' => ['fondo' => '#000000', 'superficie' => '#0a0a0a'],
+            'claro' => ['fondo' => '#fafafa'],
+        ],
     ],
     // ...
 ]),
 ```
 
-Con un solo widget van en `EGODOCS_MODO`, `EGODOCS_LANZADOR`, `EGODOCS_ANCHO`, `EGODOCS_DESPLAZAR`, `EGODOCS_TEMA` y `EGODOCS_CERRAR_FUERA`. Las opciones que no se definen no se imprimen, y un valor que el widget no entiende tampoco: sin ellas, el script queda igual que antes.
+Con un solo widget van en `EGODOCS_MODO`, `EGODOCS_LANZADOR`, `EGODOCS_ANCHO`, `EGODOCS_DESPLAZAR`, `EGODOCS_TEMA`, `EGODOCS_CERRAR_FUERA`, `EGODOCS_ATAJO`, `EGODOCS_SEPARACION`, `EGODOCS_FUENTE`, `EGODOCS_RADIO`, `EGODOCS_RECORDAR`, `EGODOCS_COLORES_OSCURO` y `EGODOCS_COLORES_CLARO`. Las opciones que no se definen no se imprimen, y un valor que el widget no entiende tampoco: sin ellas, el script queda igual que antes.
 
 El botón del sistema usa `window.EgoDocs`, que existe en cuanto corre el script (lo que se pide antes de que el widget cargue se hace al cargar):
 
@@ -164,6 +173,22 @@ Si el sistema guarda el tema en su propio estado sin marcarlo en el DOM, se lo d
 ```js
 EgoDocs.tema('oscuro') // claro | oscuro | sistema
 ```
+
+### Los colores de cada tema
+
+Para que el widget se parezca al sistema (negros más profundos o grises en el oscuro, blancos más cálidos en el claro), `colores` cambia los de cada tema. Solo los que se ponen: el resto queda como siempre.
+
+| Nombre | Qué pinta |
+|---|---|
+| `fondo` | El fondo del panel. |
+| `superficie` | Tarjetas y fuentes. |
+| `suave` | Los mensajes y los fondos suaves. |
+| `texto` / `texto_suave` | El texto principal y el secundario. |
+| `borde` / `campo` | Los bordes y el del campo de texto (si no se pone, sigue al borde). |
+| `primario` | El color de acento; si no, el del panel de EGO docs. |
+| `error` | Los mensajes de error. |
+
+En el `.env`, entre comillas: `EGODOCS_COLORES_OSCURO="fondo: #000000; superficie: #0a0a0a"`. Desde JavaScript, `EgoDocs.colores({ oscuro: { fondo: '#000' } })` (`null` vuelve a los de siempre).
 
 ## Identidad y roles
 

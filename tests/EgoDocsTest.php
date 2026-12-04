@@ -276,4 +276,72 @@ class EgoDocsTest extends TestCase
 
         $this->assertSame(['*' => ['clave' => 'pk_env', 'secreto' => 'sk_env', 'modo' => 'lateral', 'desplazar' => true]], $config['widgets']);
     }
+
+    public function test_los_colores_de_cada_tema_salen_como_json(): void
+    {
+        config(['ego-docs.widgets.admin.colores' => [
+            'oscuro' => ['fondo' => '#000000', 'superficie' => 'rgb(10, 10, 10)', 'inventado' => '#fff', 'texto' => 'red;}body{x:y'],
+            'claro' => 'fondo: #fafafa; texto: #111111',
+        ]]);
+        $this->enArea('admin');
+
+        $html = Blade::render('@egodocs');
+
+        $this->assertStringContainsString('data-colores-oscuro="{&quot;fondo&quot;:&quot;#000000&quot;,&quot;superficie&quot;:&quot;rgb(10, 10, 10)&quot;}"', $html);
+        $this->assertStringContainsString('data-colores-claro="{&quot;fondo&quot;:&quot;#fafafa&quot;,&quot;texto&quot;:&quot;#111111&quot;}"', $html);
+    }
+
+    public function test_sin_colores_validos_no_sale_el_atributo(): void
+    {
+        config(['ego-docs.widgets.admin.colores' => ['oscuro' => ['inventado' => '#fff'], 'claro' => '']]);
+        $this->enArea('admin');
+
+        $html = Blade::render('@egodocs');
+
+        $this->assertStringNotContainsString('data-colores', $html);
+    }
+
+    public function test_atajo_separacion_fuente_radio_y_recordar(): void
+    {
+        config(['ego-docs.widgets.admin' => [
+            ...config('ego-docs.widgets.admin'),
+            'atajo' => 'Mod+K',
+            'separacion' => [24, 9999],
+            'fuente' => 'heredar',
+            'radio' => 50,
+            'recordar' => false,
+        ]]);
+        $this->enArea('admin');
+
+        $html = Blade::render('@egodocs');
+
+        $this->assertStringContainsString('data-atajo="mod+k" data-separacion="24,400" data-fuente="heredar" data-radio="32" data-recordar="no" defer></script>', $html);
+    }
+
+    public function test_recordar_es_lo_de_siempre_y_lo_invalido_no_sale(): void
+    {
+        config(['ego-docs.widgets.admin' => [
+            ...config('ego-docs.widgets.admin'),
+            'atajo' => 'ctrl+<script>',
+            'separacion' => 'a,b',
+            'fuente' => 'Inter; } body {',
+            'radio' => 'redondo',
+            'recordar' => true,
+        ]]);
+        $this->enArea('admin');
+
+        $html = Blade::render('@egodocs');
+
+        foreach (['data-atajo', 'data-separacion', 'data-fuente', 'data-radio', 'data-recordar'] as $atributo) {
+            $this->assertStringNotContainsString($atributo, $html);
+        }
+    }
+
+    public function test_la_separacion_acepta_texto_del_env(): void
+    {
+        config(['ego-docs.widgets.admin.separacion' => '20']);
+        $this->enArea('admin');
+
+        $this->assertStringContainsString('data-separacion="20,20"', Blade::render('@egodocs'));
+    }
 }

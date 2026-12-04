@@ -34,11 +34,22 @@ return [
      *       'desplazar' => true,       // deja --egodocs-ancho en <html> para correr el contenido
      *       'tema' => 'sistema',       // claro | oscuro | sistema (copia el del sistema); si no, el del panel
      *       'cerrar_fuera' => true,    // un clic fuera del widget lo cierra (por defecto no)
+     *       'atajo' => 'mod+k',        // abre y cierra con el teclado (mod = Ctrl, ⌘ en Mac)
+     *       'separacion' => [24, 96],  // px del botón flotante al borde: horizontal, vertical
+     *       'fuente' => 'heredar',     // la tipografía del sistema, o "Inter, sans-serif"
+     *       'radio' => 8,              // redondeo de las esquinas en px (0 = cuadradas)
+     *       'recordar' => false,       // no guarda la conversación (equipos compartidos)
+     *       'colores' => [             // solo los que cambian; el resto, los de siempre
+     *           'oscuro' => ['fondo' => '#000000', 'superficie' => '#0a0a0a'],
+     *           'claro' => ['fondo' => '#fafafa'],
+     *       ],
      *   ],
      *
      * Con un solo widget, las mismas opciones van en EGODOCS_MODO,
-     * EGODOCS_LANZADOR, EGODOCS_ANCHO, EGODOCS_DESPLAZAR, EGODOCS_TEMA y
-     * EGODOCS_CERRAR_FUERA.
+     * EGODOCS_LANZADOR, EGODOCS_ANCHO, EGODOCS_DESPLAZAR, EGODOCS_TEMA,
+     * EGODOCS_CERRAR_FUERA, EGODOCS_ATAJO, EGODOCS_SEPARACION, EGODOCS_FUENTE,
+     * EGODOCS_RADIO, EGODOCS_RECORDAR, EGODOCS_COLORES_OSCURO y EGODOCS_COLORES_CLARO
+     * (los colores como "fondo: #000000; superficie: #0a0a0a", entre comillas).
      */
     'widgets' => array_filter([
         '*' => [
@@ -52,6 +63,15 @@ return [
                 'desplazar' => env('EGODOCS_DESPLAZAR'),
                 'tema' => env('EGODOCS_TEMA'),
                 'cerrar_fuera' => env('EGODOCS_CERRAR_FUERA'),
+                'atajo' => env('EGODOCS_ATAJO'),
+                'separacion' => env('EGODOCS_SEPARACION'),
+                'fuente' => env('EGODOCS_FUENTE'),
+                'radio' => env('EGODOCS_RADIO'),
+                'recordar' => env('EGODOCS_RECORDAR'),
+                'colores' => array_filter([
+                    'oscuro' => env('EGODOCS_COLORES_OSCURO'),
+                    'claro' => env('EGODOCS_COLORES_CLARO'),
+                ]) ?: null,
             ], fn ($valor) => $valor !== null),
         ],
     ], fn (array $widget) => filled($widget['clave'] ?? null)),

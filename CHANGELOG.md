@@ -2,6 +2,11 @@
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones, [SemVer](https://semver.org/lang/es/).
 
+## [1.4.0] - 2026-12-04
+
+- Opción `colores` por widget: los colores de cada tema (`oscuro`, `claro`), solo los que cambian, que `@egodocs` pasa como `data-colores-oscuro` y `data-colores-claro`. Con un solo widget, `EGODOCS_COLORES_OSCURO` y `EGODOCS_COLORES_CLARO`.
+- Opciones `atajo` (`mod+k` abre y cierra), `separacion` (px del botón flotante al borde), `fuente` (`heredar` usa la del sistema), `radio` (redondeo de las esquinas) y `recordar` (`false` no guarda la conversación ni si quedó abierto). Con un solo widget, `EGODOCS_ATAJO`, `EGODOCS_SEPARACION`, `EGODOCS_FUENTE`, `EGODOCS_RADIO` y `EGODOCS_RECORDAR`.
+
 ## [1.3.0] - 2026-12-04
 
 - Opción `tema` por widget (`claro` | `oscuro` | `sistema`), que `@egodocs` pasa como `data-tema`; con un solo widget, `EGODOCS_TEMA`. Con `sistema`, el widget copia el tema claro u oscuro del sistema y lo sigue cuando cambia.

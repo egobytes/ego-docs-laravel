@@ -35,6 +35,9 @@ class EgoDocs
 
     public const TEMAS = ['claro', 'oscuro', 'sistema'];
 
+    /** Los colores que se pueden cambiar en cada tema del widget. */
+    public const COLORES = ['fondo', 'superficie', 'suave', 'texto', 'texto_suave', 'borde', 'campo', 'primario', 'error'];
+
     public const ANCHO_MINIMO = 320;
 
     public const ANCHO_MAXIMO = 640;
@@ -190,8 +193,8 @@ class EgoDocs
 
     /**
      * Cómo se muestra el widget: tarjeta flotante o panel lateral, con o sin
-     * el botón redondo, si corre el contenido del sistema, con qué tema y si
-     * un clic afuera lo cierra. Solo salen las
+     * el botón redondo, si corre el contenido del sistema, con qué tema y
+     * colores y si un clic afuera lo cierra. Solo salen las
      * opciones que el widget tiene configuradas, para no cambiar el HTML de
      * quien no las usa. Un valor que el widget no entiende no se imprime.
      *
@@ -206,6 +209,12 @@ class EgoDocs
         $desplazar = $widget['desplazar'] ?? null;
         $tema = $widget['tema'] ?? null;
         $cerrarFuera = $widget['cerrar_fuera'] ?? null;
+        $colores = (array) ($widget['colores'] ?? []);
+        $atajo = $widget['atajo'] ?? null;
+        $separacion = $widget['separacion'] ?? null;
+        $fuente = $widget['fuente'] ?? null;
+        $radio = $widget['radio'] ?? null;
+        $recordar = $widget['recordar'] ?? null;
 
         return [
             'data-modo' => in_array($modo, self::MODOS, true) ? $modo : null,
@@ -216,6 +225,14 @@ class EgoDocs
             'data-desplazar' => static::esSi($desplazar) ? 'si' : null,
             'data-cerrar-fuera' => static::esSi($cerrarFuera) ? 'si' : null,
             'data-tema' => in_array($tema, self::TEMAS, true) ? $tema : null,
+            'data-colores-oscuro' => static::paleta($colores['oscuro'] ?? null),
+            'data-colores-claro' => static::paleta($colores['claro'] ?? null),
+            'data-atajo' => is_string($atajo) && preg_match('/^[a-z0-9+\/?.,;\[\]-]{1,30}$/', strtolower(trim($atajo))) ? strtolower(trim($atajo)) : null,
+            'data-separacion' => static::separacion($separacion),
+            'data-fuente' => is_string($fuente) && preg_match('/^[\w\s,\'"-]{1,200}$/u', trim($fuente)) ? trim($fuente) : null,
+            'data-radio' => is_numeric($radio) ? (string) min(32, max(0, (int) $radio)) : null,
+            // Solo cuando se pide no recordar: recordar es lo de siempre.
+            'data-recordar' => $recordar !== null && $recordar !== '' && ! static::esSi($recordar) ? 'no' : null,
         ];
     }
 
@@ -223,5 +240,49 @@ class EgoDocs
     protected static function esSi(mixed $valor): bool
     {
         return filter_var($valor, FILTER_VALIDATE_BOOL) || $valor === 'si';
+    }
+
+    /**
+     * Los colores de un tema, como los lee el widget: un arreglo
+     * (`['fondo' => '#000']`) o el texto del .env (`fondo: #000; texto: #eee`).
+     * Se descarta lo que no es un nombre conocido o no parece un color; el
+     * widget, además, valida cada color en el navegador.
+     */
+    protected static function paleta(mixed $colores): ?string
+    {
+        if (is_string($colores)) {
+            $colores = collect(explode(';', $colores))
+                ->map(fn (string $par) => array_map('trim', explode(':', $par, 2)))
+                ->filter(fn (array $par) => count($par) === 2 && $par[0] !== '' && $par[1] !== '')
+                ->mapWithKeys(fn (array $par) => [$par[0] => $par[1]])
+                ->all();
+        }
+
+        if (! is_array($colores)) {
+            return null;
+        }
+
+        $validos = array_filter(
+            $colores,
+            fn ($color, $nombre) => in_array($nombre, self::COLORES, true)
+                && is_string($color)
+                && preg_match('/^[#a-zA-Z0-9(),.%\/\s-]{1,60}$/', trim($color)),
+            ARRAY_FILTER_USE_BOTH,
+        );
+
+        return $validos ? json_encode(array_map('trim', $validos), JSON_UNESCAPED_SLASHES) : null;
+    }
+
+    /** `[24, 96]`, `'24,96'` o `24` (las dos iguales), en px de 0 a 400. */
+    protected static function separacion(mixed $valor): ?string
+    {
+        $numeros = is_array($valor) ? array_values($valor) : explode(',', (string) $valor);
+        $numeros = array_map(fn ($n) => is_numeric(trim((string) $n)) ? min(400, max(0, (int) $n)) : null, $numeros);
+
+        if ($valor === null || $valor === '' || ! $numeros || in_array(null, $numeros, true) || count($numeros) > 2) {
+            return null;
+        }
+
+        return implode(',', [$numeros[0], $numeros[1] ?? $numeros[0]]);
     }
 }
