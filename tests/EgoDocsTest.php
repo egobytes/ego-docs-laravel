@@ -198,4 +198,78 @@ class EgoDocsTest extends TestCase
 
         $this->assertSame([], $config['widgets']);
     }
+
+    public function test_las_opciones_de_presentacion_salen_cuando_estan_configuradas(): void
+    {
+        config(['ego-docs.widgets.admin' => [
+            ...config('ego-docs.widgets.admin'),
+            'modo' => 'lateral',
+            'lanzador' => 'oculto',
+            'ancho' => 480,
+            'desplazar' => true,
+        ]]);
+        $this->enArea('admin');
+
+        $html = Blade::render('@egodocs');
+
+        $this->assertStringContainsString('data-modo="lateral" data-lanzador="oculto" data-ancho="480" data-desplazar="si" defer></script>', $html);
+    }
+
+    public function test_sin_opciones_de_presentacion_el_script_queda_igual(): void
+    {
+        $this->enArea('admin');
+
+        $html = Blade::render('@egodocs');
+
+        foreach (['data-modo', 'data-lanzador', 'data-ancho', 'data-desplazar'] as $atributo) {
+            $this->assertStringNotContainsString($atributo, $html);
+        }
+    }
+
+    public function test_un_valor_que_el_widget_no_entiende_no_se_imprime(): void
+    {
+        config(['ego-docs.widgets.admin' => [
+            ...config('ego-docs.widgets.admin'),
+            'modo' => 'otro',
+            'lanzador' => 'invisible',
+            'ancho' => 'ancho',
+            'desplazar' => false,
+        ]]);
+        $this->enArea('admin');
+
+        $html = Blade::render('@egodocs');
+
+        foreach (['data-modo', 'data-lanzador', 'data-ancho', 'data-desplazar'] as $atributo) {
+            $this->assertStringNotContainsString($atributo, $html);
+        }
+    }
+
+    public function test_el_ancho_se_ajusta_a_lo_que_admite_el_widget(): void
+    {
+        config(['ego-docs.widgets.admin.ancho' => 9999]);
+        $this->enArea('admin');
+        $ancho = Blade::render('@egodocs');
+
+        config(['ego-docs.widgets.admin.ancho' => '100']);
+        $angosto = Blade::render('@egodocs');
+
+        $this->assertStringContainsString('data-ancho="640"', $ancho);
+        $this->assertStringContainsString('data-ancho="320"', $angosto);
+    }
+
+    public function test_con_un_solo_widget_las_opciones_salen_del_env(): void
+    {
+        $variables = ['EGODOCS_CLAVE=pk_env', 'EGODOCS_SECRETO=sk_env', 'EGODOCS_MODO=lateral', 'EGODOCS_DESPLAZAR=true'];
+        array_map('putenv', $variables);
+
+        try {
+            $config = require __DIR__.'/../config/ego-docs.php';
+        } finally {
+            foreach ($variables as $variable) {
+                putenv(strtok($variable, '='));
+            }
+        }
+
+        $this->assertSame(['*' => ['clave' => 'pk_env', 'secreto' => 'sk_env', 'modo' => 'lateral', 'desplazar' => true]], $config['widgets']);
+    }
 }

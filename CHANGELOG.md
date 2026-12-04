@@ -2,6 +2,12 @@
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones, [SemVer](https://semver.org/lang/es/).
 
+## [1.2.0] - 2026-12-04
+
+- Botón propio y panel lateral. Cada widget acepta `modo` (`flotante` | `lateral`), `lanzador` (`visible` | `oculto`), `ancho` (de 320 a 640 px) y `desplazar`, y `@egodocs` los pasa al script como `data-modo`, `data-lanzador`, `data-ancho` y `data-desplazar`. Con un solo widget: `EGODOCS_MODO`, `EGODOCS_LANZADOR`, `EGODOCS_ANCHO` y `EGODOCS_DESPLAZAR`.
+- Solo se imprimen las opciones definidas y válidas: quien no las usa recibe el mismo HTML que antes. El ancho fuera de rango se ajusta al límite.
+- Requiere el widget de EGO docs con soporte para panel lateral (`EgoDocs.alternar()`, `EgoDocs.listo`, eventos `egodocs:estado`).
+
 ## [1.1.0] - 2026-11-22
 
 - Renovación del token sin recargar la página. La ruta `GET /egodocs/token?guard=…` (grupo `web`) firma un token nuevo para quien tiene sesión en ese guard, y `@egodocs` agrega `data-renovar` al script. El widget la usa cuando EGO docs rechaza un token vencido y repite la pregunta: en Inertia o Livewire, una pestaña abierta más de una hora ya no falla.

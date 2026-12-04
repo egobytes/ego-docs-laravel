@@ -21,9 +21,34 @@ return [
      *
      * El secreto es privado: vive solo aquí, en el servidor. Nunca en el
      * HTML, en JavaScript ni en el repositorio.
+     *
+     * Cada widget puede decir además cómo se muestra (todas opcionales; sin
+     * ellas, el botón redondo y la tarjeta flotante de siempre):
+     *
+     *   'admin' => [
+     *       'clave' => env('EGODOCS_ADMIN_CLAVE'),
+     *       'secreto' => env('EGODOCS_ADMIN_SECRETO'),
+     *       'modo' => 'lateral',       // flotante | lateral (panel a todo lo alto)
+     *       'lanzador' => 'oculto',    // visible | oculto (lo abre un botón del sistema)
+     *       'ancho' => 420,            // del panel lateral, de 320 a 640 px
+     *       'desplazar' => true,       // deja --egodocs-ancho en <html> para correr el contenido
+     *   ],
+     *
+     * Con un solo widget, las mismas opciones van en EGODOCS_MODO,
+     * EGODOCS_LANZADOR, EGODOCS_ANCHO y EGODOCS_DESPLAZAR.
      */
     'widgets' => array_filter([
-        '*' => ['clave' => env('EGODOCS_CLAVE'), 'secreto' => env('EGODOCS_SECRETO')],
+        '*' => [
+            'clave' => env('EGODOCS_CLAVE'),
+            'secreto' => env('EGODOCS_SECRETO'),
+            // Las de presentación solo si están definidas.
+            ...array_filter([
+                'modo' => env('EGODOCS_MODO'),
+                'lanzador' => env('EGODOCS_LANZADOR'),
+                'ancho' => env('EGODOCS_ANCHO'),
+                'desplazar' => env('EGODOCS_DESPLAZAR'),
+            ], fn ($valor) => $valor !== null),
+        ],
     ], fn (array $widget) => filled($widget['clave'] ?? null)),
 
     /*

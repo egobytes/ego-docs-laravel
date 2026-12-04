@@ -79,6 +79,78 @@ Con un widget por guard, `@egodocs` elige el del guard de la página: el que dej
 
 Sin sesión iniciada se imprime el script sin token: el widget responde con la documentación pública, salvo que en el panel esté activado «Exigir identidad».
 
+### Botón propio y panel lateral
+
+Por defecto el widget es un botón redondo abajo que abre una tarjeta flotante. También puede abrirse desde un botón del propio sistema, en un panel a todo lo alto pegado al borde que no tapa la página. Se configura por widget, porque cada área puede querer algo distinto:
+
+```php
+'widgets' => array_filter([
+    'admin' => [
+        'clave' => env('EGODOCS_ADMIN_CLAVE'),
+        'secreto' => env('EGODOCS_ADMIN_SECRETO'),
+        'modo' => 'lateral',       // flotante | lateral
+        'lanzador' => 'oculto',    // visible | oculto
+        'ancho' => 420,            // de 320 a 640 px
+        'desplazar' => true,       // --egodocs-ancho en <html>
+    ],
+    // ...
+]),
+```
+
+Con un solo widget van en `EGODOCS_MODO`, `EGODOCS_LANZADOR`, `EGODOCS_ANCHO` y `EGODOCS_DESPLAZAR`. Las opciones que no se definen no se imprimen, y un valor que el widget no entiende tampoco: sin ellas, el script queda igual que antes.
+
+El botón del sistema usa `window.EgoDocs`, que existe en cuanto corre el script (lo que se pide antes de que el widget cargue se hace al cargar):
+
+| | |
+|---|---|
+| `EgoDocs.alternar(origen?)` | Abre o cierra. `origen` es el botón: al cerrar, el foco vuelve a él. |
+| `EgoDocs.abrir(origen?)` / `EgoDocs.cerrar()` | |
+| `EgoDocs.abierto` | `true` / `false`. |
+| `EgoDocs.listo` | Promesa: se cumple cuando cargó y se rechaza si no (clave inválida, servidor caído, «Exigir identidad» sin token). |
+
+Y en `window` los eventos `egodocs:listo` (`{ modo, lado, ancho }`), `egodocs:estado` (`{ abierto, modo, lado, ancho }`, al abrir, al cerrar y al arrancar si quedó abierto) y `egodocs:error` (`{ mensaje }`). `ancho` es lo que ocupa el panel en px: `0` en el celular o en modo flotante.
+
+Con Inertia y Vue, en el header:
+
+```vue
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+
+const disponible = ref(false)
+const abierto = ref(false)
+
+function alEstado(evento: Event): void {
+    abierto.value = (evento as CustomEvent<{ abierto: boolean }>).detail.abierto
+}
+
+onMounted(() => {
+    window.addEventListener('egodocs:estado', alEstado)
+    window.EgoDocs?.listo.then(() => { disponible.value = true }).catch(() => {})
+})
+onBeforeUnmount(() => window.removeEventListener('egodocs:estado', alEstado))
+
+function alternar(evento: MouseEvent): void {
+    window.EgoDocs?.alternar(evento.currentTarget as HTMLElement)
+}
+</script>
+
+<template>
+    <button v-if="disponible" type="button" :aria-pressed="abierto" @click="alternar">
+        Ask AI
+    </button>
+</template>
+```
+
+El botón no aparece donde el widget no carga (en local sin `EGODOCS_*` en el `.env`, por ejemplo).
+
+Con `desplazar`, mientras el panel lateral está abierto en una pantalla ancha, el widget deja en `<html>` la variable `--egodocs-ancho` (`0px` cerrado) y el atributo `data-egodocs-abierto`. Qué hacer con eso lo decide el sistema; por ejemplo, en el contenedor principal:
+
+```html
+<main class="transition-[padding] lg:pr-[var(--egodocs-ancho,0px)]">
+```
+
+En el celular el panel ocupa toda la pantalla, en los dos modos.
+
 ## Identidad y roles
 
 Por defecto se manda el id y el nombre del usuario. Si el sistema tiene roles, se declaran una vez en `AppServiceProvider::boot()`. Recibe también el guard, porque en cada área el usuario puede ser de un modelo distinto:

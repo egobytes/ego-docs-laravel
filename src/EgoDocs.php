@@ -28,6 +28,15 @@ class EgoDocs
     /** El widget de un sistema que tiene uno solo. */
     public const CUALQUIERA = '*';
 
+    /** Los valores que entiende el widget para cada opción de presentación. */
+    public const MODOS = ['flotante', 'lateral'];
+
+    public const LANZADORES = ['visible', 'oculto'];
+
+    public const ANCHO_MINIMO = 320;
+
+    public const ANCHO_MAXIMO = 640;
+
     /** @var (Closure(Authenticatable, string): array<string, mixed>)|null */
     protected static ?Closure $identidad = null;
 
@@ -68,7 +77,7 @@ class EgoDocs
     /**
      * Los widgets configurados, por guard.
      *
-     * @return array<string, array{clave: string, secreto: ?string}>
+     * @return array<string, array{clave: string, secreto: ?string, modo?: ?string, lanzador?: ?string, ancho?: int|string|null, desplazar?: bool|string|null}>
      */
     public static function widgets(): array
     {
@@ -169,10 +178,37 @@ class EgoDocs
             'data-renovar' => $token && Route::has('egodocs.token')
                 ? route('egodocs.token', ['guard' => $widget['guard']], false)
                 : null,
-        ]);
+            ...static::presentacion($widget),
+        ], fn ($valor) => $valor !== null && $valor !== '');
 
         $html = collect($atributos)->map(fn ($valor, $nombre) => $nombre.'="'.e($valor).'"')->implode(' ');
 
         return new HtmlString("<script {$html} defer></script>");
+    }
+
+    /**
+     * Cómo se muestra el widget: tarjeta flotante o panel lateral, con o sin
+     * el botón redondo, y si corre el contenido del sistema. Solo salen las
+     * opciones que el widget tiene configuradas, para no cambiar el HTML de
+     * quien no las usa. Un valor que el widget no entiende no se imprime.
+     *
+     * @param  array<string, mixed>  $widget
+     * @return array<string, string|null>
+     */
+    protected static function presentacion(array $widget): array
+    {
+        $modo = $widget['modo'] ?? null;
+        $lanzador = $widget['lanzador'] ?? null;
+        $ancho = $widget['ancho'] ?? null;
+        $desplazar = $widget['desplazar'] ?? null;
+
+        return [
+            'data-modo' => in_array($modo, self::MODOS, true) ? $modo : null,
+            'data-lanzador' => in_array($lanzador, self::LANZADORES, true) ? $lanzador : null,
+            'data-ancho' => is_numeric($ancho)
+                ? (string) min(self::ANCHO_MAXIMO, max(self::ANCHO_MINIMO, (int) $ancho))
+                : null,
+            'data-desplazar' => filter_var($desplazar, FILTER_VALIDATE_BOOL) || $desplazar === 'si' ? 'si' : null,
+        ];
     }
 }
