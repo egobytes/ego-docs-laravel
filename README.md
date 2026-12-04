@@ -92,12 +92,14 @@ Por defecto el widget es un botón redondo abajo que abre una tarjeta flotante. 
         'lanzador' => 'oculto',    // visible | oculto
         'ancho' => 420,            // de 320 a 640 px
         'desplazar' => true,       // --egodocs-ancho en <html>
+        'tema' => 'sistema',       // claro | oscuro | sistema
+        'cerrar_fuera' => true,    // un clic afuera lo cierra
     ],
     // ...
 ]),
 ```
 
-Con un solo widget van en `EGODOCS_MODO`, `EGODOCS_LANZADOR`, `EGODOCS_ANCHO` y `EGODOCS_DESPLAZAR`. Las opciones que no se definen no se imprimen, y un valor que el widget no entiende tampoco: sin ellas, el script queda igual que antes.
+Con un solo widget van en `EGODOCS_MODO`, `EGODOCS_LANZADOR`, `EGODOCS_ANCHO`, `EGODOCS_DESPLAZAR`, `EGODOCS_TEMA` y `EGODOCS_CERRAR_FUERA`. Las opciones que no se definen no se imprimen, y un valor que el widget no entiende tampoco: sin ellas, el script queda igual que antes.
 
 El botón del sistema usa `window.EgoDocs`, que existe en cuanto corre el script (lo que se pide antes de que el widget cargue se hace al cargar):
 
@@ -141,6 +143,8 @@ function alternar(evento: MouseEvent): void {
 </template>
 ```
 
+Con `cerrar_fuera`, un clic en la página fuera del widget lo cierra. El botón que lo abrió no cuenta como afuera si se lo pasa a `alternar()`, como en el ejemplo: sin eso, el mismo clic lo cerraría y lo volvería a abrir.
+
 El botón no aparece donde el widget no carga (en local sin `EGODOCS_*` en el `.env`, por ejemplo).
 
 Con `desplazar`, mientras el panel lateral está abierto en una pantalla ancha, el widget deja en `<html>` la variable `--egodocs-ancho` (`0px` cerrado) y el atributo `data-egodocs-abierto`. Qué hacer con eso lo decide el sistema; por ejemplo, en el contenedor principal:
@@ -150,6 +154,16 @@ Con `desplazar`, mientras el panel lateral está abierto en una pantalla ancha, 
 ```
 
 En el celular el panel ocupa toda la pantalla, en los dos modos.
+
+### El tema del sistema
+
+Con `'tema' => 'sistema'` (o «Igual que el sistema» en el panel de EGO docs) el widget copia el tema claro u oscuro del sistema y lo sigue cuando cambia. Reconoce la clase `dark` o `light` y los atributos `data-theme`, `data-bs-theme` o `data-mode` en `<html>` o `<body>`, y `color-scheme`. Si el sistema no marca nada, usa el del dispositivo.
+
+Si el sistema guarda el tema en su propio estado sin marcarlo en el DOM, se lo dice al widget:
+
+```js
+EgoDocs.tema('oscuro') // claro | oscuro | sistema
+```
 
 ## Identidad y roles
 

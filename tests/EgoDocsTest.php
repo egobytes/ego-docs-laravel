@@ -207,12 +207,14 @@ class EgoDocsTest extends TestCase
             'lanzador' => 'oculto',
             'ancho' => 480,
             'desplazar' => true,
+            'tema' => 'sistema',
+            'cerrar_fuera' => true,
         ]]);
         $this->enArea('admin');
 
         $html = Blade::render('@egodocs');
 
-        $this->assertStringContainsString('data-modo="lateral" data-lanzador="oculto" data-ancho="480" data-desplazar="si" defer></script>', $html);
+        $this->assertStringContainsString('data-modo="lateral" data-lanzador="oculto" data-ancho="480" data-desplazar="si" data-cerrar-fuera="si" data-tema="sistema" defer></script>', $html);
     }
 
     public function test_sin_opciones_de_presentacion_el_script_queda_igual(): void
@@ -221,7 +223,7 @@ class EgoDocsTest extends TestCase
 
         $html = Blade::render('@egodocs');
 
-        foreach (['data-modo', 'data-lanzador', 'data-ancho', 'data-desplazar'] as $atributo) {
+        foreach (['data-modo', 'data-lanzador', 'data-ancho', 'data-desplazar', 'data-tema', 'data-cerrar-fuera'] as $atributo) {
             $this->assertStringNotContainsString($atributo, $html);
         }
     }
@@ -234,12 +236,14 @@ class EgoDocsTest extends TestCase
             'lanzador' => 'invisible',
             'ancho' => 'ancho',
             'desplazar' => false,
+            'tema' => 'rosado',
+            'cerrar_fuera' => false,
         ]]);
         $this->enArea('admin');
 
         $html = Blade::render('@egodocs');
 
-        foreach (['data-modo', 'data-lanzador', 'data-ancho', 'data-desplazar'] as $atributo) {
+        foreach (['data-modo', 'data-lanzador', 'data-ancho', 'data-desplazar', 'data-tema', 'data-cerrar-fuera'] as $atributo) {
             $this->assertStringNotContainsString($atributo, $html);
         }
     }

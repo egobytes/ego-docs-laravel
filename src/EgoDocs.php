@@ -33,6 +33,8 @@ class EgoDocs
 
     public const LANZADORES = ['visible', 'oculto'];
 
+    public const TEMAS = ['claro', 'oscuro', 'sistema'];
+
     public const ANCHO_MINIMO = 320;
 
     public const ANCHO_MAXIMO = 640;
@@ -188,7 +190,8 @@ class EgoDocs
 
     /**
      * Cómo se muestra el widget: tarjeta flotante o panel lateral, con o sin
-     * el botón redondo, y si corre el contenido del sistema. Solo salen las
+     * el botón redondo, si corre el contenido del sistema, con qué tema y si
+     * un clic afuera lo cierra. Solo salen las
      * opciones que el widget tiene configuradas, para no cambiar el HTML de
      * quien no las usa. Un valor que el widget no entiende no se imprime.
      *
@@ -201,6 +204,8 @@ class EgoDocs
         $lanzador = $widget['lanzador'] ?? null;
         $ancho = $widget['ancho'] ?? null;
         $desplazar = $widget['desplazar'] ?? null;
+        $tema = $widget['tema'] ?? null;
+        $cerrarFuera = $widget['cerrar_fuera'] ?? null;
 
         return [
             'data-modo' => in_array($modo, self::MODOS, true) ? $modo : null,
@@ -208,7 +213,15 @@ class EgoDocs
             'data-ancho' => is_numeric($ancho)
                 ? (string) min(self::ANCHO_MAXIMO, max(self::ANCHO_MINIMO, (int) $ancho))
                 : null,
-            'data-desplazar' => filter_var($desplazar, FILTER_VALIDATE_BOOL) || $desplazar === 'si' ? 'si' : null,
+            'data-desplazar' => static::esSi($desplazar) ? 'si' : null,
+            'data-cerrar-fuera' => static::esSi($cerrarFuera) ? 'si' : null,
+            'data-tema' => in_array($tema, self::TEMAS, true) ? $tema : null,
         ];
+    }
+
+    /** `true`, `'true'`, `'1'` o `'si'`: lo que se escribe en el .env o en config. */
+    protected static function esSi(mixed $valor): bool
+    {
+        return filter_var($valor, FILTER_VALIDATE_BOOL) || $valor === 'si';
     }
 }

@@ -2,6 +2,11 @@
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones, [SemVer](https://semver.org/lang/es/).
 
+## [1.3.0] - 2026-12-04
+
+- Opción `tema` por widget (`claro` | `oscuro` | `sistema`), que `@egodocs` pasa como `data-tema`; con un solo widget, `EGODOCS_TEMA`. Con `sistema`, el widget copia el tema claro u oscuro del sistema y lo sigue cuando cambia.
+- Opción `cerrar_fuera` (`EGODOCS_CERRAR_FUERA`): un clic fuera del widget lo cierra. Por defecto sigue sin cerrarse.
+
 ## [1.2.0] - 2026-12-04
 
 - Botón propio y panel lateral. Cada widget acepta `modo` (`flotante` | `lateral`), `lanzador` (`visible` | `oculto`), `ancho` (de 320 a 640 px) y `desplazar`, y `@egodocs` los pasa al script como `data-modo`, `data-lanzador`, `data-ancho` y `data-desplazar`. Con un solo widget: `EGODOCS_MODO`, `EGODOCS_LANZADOR`, `EGODOCS_ANCHO` y `EGODOCS_DESPLAZAR`.

@@ -32,10 +32,13 @@ return [
      *       'lanzador' => 'oculto',    // visible | oculto (lo abre un botón del sistema)
      *       'ancho' => 420,            // del panel lateral, de 320 a 640 px
      *       'desplazar' => true,       // deja --egodocs-ancho en <html> para correr el contenido
+     *       'tema' => 'sistema',       // claro | oscuro | sistema (copia el del sistema); si no, el del panel
+     *       'cerrar_fuera' => true,    // un clic fuera del widget lo cierra (por defecto no)
      *   ],
      *
      * Con un solo widget, las mismas opciones van en EGODOCS_MODO,
-     * EGODOCS_LANZADOR, EGODOCS_ANCHO y EGODOCS_DESPLAZAR.
+     * EGODOCS_LANZADOR, EGODOCS_ANCHO, EGODOCS_DESPLAZAR, EGODOCS_TEMA y
+     * EGODOCS_CERRAR_FUERA.
      */
     'widgets' => array_filter([
         '*' => [
@@ -47,6 +50,8 @@ return [
                 'lanzador' => env('EGODOCS_LANZADOR'),
                 'ancho' => env('EGODOCS_ANCHO'),
                 'desplazar' => env('EGODOCS_DESPLAZAR'),
+                'tema' => env('EGODOCS_TEMA'),
+                'cerrar_fuera' => env('EGODOCS_CERRAR_FUERA'),
             ], fn ($valor) => $valor !== null),
         ],
     ], fn (array $widget) => filled($widget['clave'] ?? null)),
